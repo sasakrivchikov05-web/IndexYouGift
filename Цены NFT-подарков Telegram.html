@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Цены NFT-подарков Telegram</title>
+<meta name="description" content="Справочник цен NFT-подарков Telegram в TON и рублях: 123 коллекции, поиск, сортировка, оценка по модели, узору и фону.">
+<meta name="claude:search" content="Справочник цен NFT-подарков Telegram: 123 коллекции с минимальной ценой лота в TON и в рублях, поиском и сортировкой. Можно выбрать модель, узор и фон и увидеть демо-оценку цены. Похоже на мини-приложение для маркетплейса подарков.">
+<style>
+:root{
+  --bg:var(--tg-theme-bg-color,#10151c);
+  --card:var(--tg-theme-secondary-bg-color,#18202b);
+  --text:var(--tg-theme-text-color,#eef2f7);
+  --hint:var(--tg-theme-hint-color,#8b98a9);
+  --accent:var(--tg-theme-button-color,#2f9df4);
+  --up:#2fbf71;--down:#ef5350;
+}
+*{box-sizing:border-box;margin:0}
+body{font:15px/1.4 -apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);
+  padding:12px 12px calc(20px + env(safe-area-inset-bottom));}
+h1{font-size:20px;margin:4px 0 2px}
+.sub{color:var(--hint);font-size:13px;margin-bottom:12px}
+input{width:100%;padding:12px 14px;border-radius:12px;border:0;background:var(--card);color:var(--text);font-size:16px;outline:none;margin-bottom:10px}
+.row{display:flex;gap:10px;align-items:center;padding:12px;background:var(--card);border-radius:14px;margin-bottom:8px;cursor:pointer}
+.row:active{opacity:.7}
+.ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:26px;background:rgba(255,255,255,.06);flex:none}
+.grow{flex:1;min-width:0}
+.name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{color:var(--hint);font-size:12px}
+.price{text-align:right}
+.rub{font-weight:700;font-variant-numeric:tabular-nums}
+.ch{font-size:12px;font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.down{color:var(--down)}
+.detail{display:none}
+.detail.on{display:block}
+.back{background:none;border:0;color:var(--accent);font-size:15px;padding:6px 0 10px;cursor:pointer}
+.big{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;margin:2px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.stat{background:var(--card);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.stat span{color:var(--hint);font-size:12px}
+.chart{background:var(--card);border-radius:14px;padding:10px}
+svg{width:100%;height:130px;display:block}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tabs button{flex:1;padding:7px;border:0;border-radius:9px;background:var(--card);color:var(--hint);font-size:13px;cursor:pointer}
+.tabs button.on{background:var(--accent);color:#fff}
+.ico img{width:100%;height:100%;object-fit:contain;border-radius:10px}
+h2{font-size:16px;margin:4px 0 8px}
+#nft{background:var(--card);border-radius:14px;padding:12px;margin-bottom:12px}
+.f{display:block;margin-bottom:8px}
+.f span{display:block;color:var(--hint);font-size:12px;margin-bottom:3px}
+select{width:100%;padding:10px;border-radius:10px;border:0;background:var(--bg);color:var(--text);font-size:15px}
+.res{margin-top:10px;padding:12px;border-radius:12px;background:var(--bg)}
+.res .big{font-size:28px;margin:0}
+.sale{display:flex;justify-content:space-between;font-size:13px;color:var(--hint);margin-top:4px;font-variant-numeric:tabular-nums}
+.note{color:var(--hint);font-size:12px;margin-top:14px}
+@media (prefers-color-scheme: light){:root{--bg:var(--tg-theme-bg-color,#f4f6f9);--card:var(--tg-theme-secondary-bg-color,#fff);--text:var(--tg-theme-text-color,#18202b);--hint:var(--tg-theme-hint-color,#6b7686)}.ico{background:rgba(0,0,0,.05)}}
+body{max-width:1100px;margin:0 auto;padding-top:calc(16px + env(safe-area-inset-top,0px))}
+h1{font-size:24px}
+#items{display:grid;gap:8px}
+.row{margin:0}
+.detail{max-width:720px;margin:0 auto}
+#q,#sort{max-width:520px}
+@media (min-width:700px){body{padding-left:24px;padding-right:24px}#items{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1000px){#items{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+
+<section id="list">
+  <h1>🎁 Цены подарков</h1>
+  <div class="sub" id="rate">Загружаю курс…</div>
+  <input id="q" placeholder="Поиск подарка…" autocomplete="off">
+  <select id="sort" style="margin-bottom:10px;background:var(--card)"><option value="desc">Сначала дорогие</option><option value="asc">Сначала дешёвые</option><option value="name">По алфавиту</option></select>
+  <div id="items"></div>
+</section>
+
+<section id="detail" class="detail">
+  <button class="back" id="back">‹ Назад</button>
+  <div style="display:flex;gap:12px;align-items:center">
+    <div class="ico" id="d-ico" style="width:56px;height:56px;font-size:32px"></div>
+    <div><h1 id="d-name"></h1><div class="meta" id="d-meta"></div></div>
+  </div>
+  <div class="big" id="d-rub"></div>
+  <div class="meta" id="d-ton"></div>
+  <div class="grid" id="d-stats"></div>
+  <div id="nft"></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="chart"><svg id="chart" viewBox="0 0 300 130" preserveAspectRatio="none"></svg></div>
+  <div class="note" id="src"></div>
+</section>
+
+<script>
+/* ============ НАСТРОЙКИ ============ */
+// Адрес вашего бэкенда. Он должен отдавать JSON вида:
+// [{ id, name, emoji, floorTon, change24h, volume24h, supply, listed, history:[{t,p}] }]
+// Источники данных: Portals / Tonnel / MRKT / Fragment — у Telegram официального API цен нет.
+const API_URL = "";           // например "https://your-server.com/api/gifts"
+// Цена конкретного NFT: GET PRICE_URL?gift=id&model=..&pattern=..&backdrop=..
+// Ответ: { floorTon:число|null, listed:число, estimated:true|false, lastSales:[{ton,t}] }
+// floorTon — минимальная цена среди лотов, подходящих под выбранные модель/узор/фон.
+const PRICE_URL = "";         // например "https://your-server.com/api/price"
+const RATE_URL = "https://api.coingecko.com/api/v3/simple/price?ids=the-open-network&vs_currencies=rub";
+/* ==================================== */
+
+const tg = window.Telegram?.WebApp;
+if (tg){ tg.ready(); tg.expand(); }
+
+// Демо-атрибуты: r — редкость в % (какая доля подарков имеет этот признак)
+const ATTRS={
+  models:[{n:"Classic",r:12},{n:"Retro",r:6},{n:"Neon",r:3},{n:"Ghost",r:1.5},{n:"Cyber",r:0.5}],
+  patterns:[{n:"Stars",r:12},{n:"Waves",r:6},{n:"Hearts",r:3},{n:"Flames",r:1.5},{n:"Diamonds",r:0.5}],
+  backdrops:[{n:"Midnight Blue",r:10},{n:"Pine Green",r:8},{n:"Candy Pink",r:5},{n:"Amber",r:3},{n:"Silver Blue",r:1.5},{n:"Onyx Black",r:0.5}]
+};
+// Все 123 коллекции NFT-подарков. Формат: id|название|минимум TON на Fragment|лотов (пусто = 60+)|тираж
+// Цены — снимок на 29.10.2026 (tgsupergift.com), это НЕ живые котировки. Живые цены — через API_URL.
+const SNAPSHOT="29.10.2026";
+const RAW=`algorithmcup|Algorithm Cup|3450|11|61
+artisanbrick|Artisan Brick|85||3063
+astralshard|Astral Shard|147||3011
+bdaycandle|B-Day Candle|6||
+berrybox|Berry Box|10||
+bigyear|Big Year|5||
+blingbinky|Bling Binky|29||2226
+bondedring|Bonded Ring|45||3014
+bowtie|Bow Tie|7||
+bunnymuffin|Bunny Muffin|9||
+candycane|Candy Cane|5||
+chillflame|Chill Flame|5||
+cloverpin|Clover Pin|6||
+cookieheart|Cookie Heart|6||
+crystalball|Crystal Ball|14||
+cupidcharm|Cupid Charm|25||
+deskcalendar|Desk Calendar|7||
+diamondring|Diamond Ring|36||
+durovscap|Durov's Cap|470||3292
+durovsglasses|Durov's Glasses|229||728
+easteregg|Easter Egg|5||
+electricskull|Electric Skull|35||
+eternalcandle|Eternal Candle|7||
+eternalrose|Eternal Rose|35||
+evileye|Evil Eye|9||
+faithamulet|Faith Amulet|7||
+finepen|Fine Pen|9||
+flyingbroom|Flying Broom|14||
+freshsocks|Fresh Socks|6||
+gemsignet|Gem Signet|72||2213
+genielamp|Genie Lamp|40||2794
+gingercookie|Ginger Cookie|6||
+hangingstar|Hanging Star|11||
+happybrownie|Happy Brownie|5||
+heartlocket|Heart Locket|1444|42|1333
+heroichelmet|Heroic Helmet|199||1357
+hexpot|Hex Pot|7||
+holidaydrink|Holiday Drink|5||
+homemadecake|Homemade Cake|6||
+hypnolollipop|Hypno Lollipop|5||
+icecream|Ice Cream|5||
+inputkey|Input Key|8||
+instantramen|Instant Ramen|5||
+intelligencecup|Intelligence Cup|3099|8|28
+iongem|Ion Gem|85||2745
+ionicdryer|Ionic Dryer|19||2848
+jackinthebox|Jack-in-the-Box|6||
+jellybunny|Jelly Bunny|9||
+jesterhat|Jester Hat|5||
+jinglebells|Jingle Bells|11||
+jollychimp|Jolly Chimp|8||
+joyfulbundle|Joyful Bundle|11||
+khabibspapakha|Khabib's Papakha|27||3722
+kissedfrog|Kissed Frog|59||
+libertyfigure|Liberty Figure|6||
+lightsword|Light Sword|7||
+lolpop|Lol Pop|5||
+lootbag|Loot Bag|141||
+lovecandle|Love Candle|12||3429
+lovepotion|Love Potion|16||
+lowrider|Low Rider|62||
+luckylocket|Lucky Locket|||710
+lunarsnake|Lunar Snake|5||
+lushbouquet|Lush Bouquet|7||
+madpumpkin|Mad Pumpkin|21||
+magicpotion|Magic Potion|75|36|3331
+mightyarm|Mighty Arm|150||1859
+minioscar|Mini Oscar|78||2199
+miragelamp|Mirage Lamp|5||1949
+moneypot|Money Pot|6||
+moodpack|Mood Pack|5||
+moonpendant|Moon Pendant|7||
+moussecake|Mousse Cake|6||
+nailbracelet|Nail Bracelet|149||1959
+nekohelmet|Neko Helmet|45||
+partysparkler|Party Sparkler|6||
+perfumebottle|Perfume Bottle|86|40|2198
+petsnake|Pet Snake|5||
+plushpepe|Plush Pepe|7000||2484
+poolfloat|Pool Float|5||
+preciouspeach|Precious Peach|290|53|2168
+prettyposy|Pretty Posy|6||
+rarebird|Rare Bird|30||3874
+recordplayer|Record Player|13||
+resistancedog|Resistance Dog|800|40|1052
+restlessjar|Restless Jar|6||
+sakuraflower|Sakura Flower|12||
+santahat|Santa Hat|7||
+scaredcat|Scared Cat|299||
+sharptongue|Sharp Tongue|55|55|
+signetring|Signet Ring|40||
+skullflower|Skull Flower|14||
+skystilettos|Sky Stilettos|20||
+sleighbell|Sleigh Bell|12||
+snakebox|Snake Box|5||
+snoopcigar|Snoop Cigar|19||
+snoopdogg|Snoop Dogg|6||
+snowglobe|Snow Globe|7||
+snowmittens|Snow Mittens|10||
+spicedwine|Spiced Wine|5||
+springbasket|Spring Basket|6||
+spyagaric|Spy Agaric|7||
+starnotepad|Star Notepad|5||
+stellarrocket|Stellar Rocket|6||
+surgeboard|Surge Board|8||3694
+swagbag|Swag Bag|6||
+swisswatch|Swiss Watch|65||
+tamagadget|Tama Gadget|5||
+timelessbook|Timeless Book|5||
+tophat|Top Hat|11||
+toybear|Toy Bear|36||
+trappedheart|Trapped Heart|18||
+ufcstrike|UFC Strike|18||
+valentinebox|Valentine Box|13||
+vicecream|Vice Cream|5||
+victorymedal|Victory Medal|6||
+vintagecigar|Vintage Cigar|46||
+voodoodoll|Voodoo Doll|43||
+westsidesign|Westside Sign|128||
+whipcupcake|Whip Cupcake|5||
+winterwreath|Winter Wreath|6||
+witchhat|Witch Hat|10||
+xmasstocking|Xmas Stocking|5||`;
+const GIFTS=RAW.trim().split("\n").map(l=>{
+  const [id,name,ton,lots,sup]=l.split("|");
+  return {id,name,floorTon:+ton||0,listed:+ton?(lots?+lots:60):0,more:!!+ton&&!lots,supply:+sup||0,attrs:ATTRS};
+});
+const EMO={};
+`algorithmcup🏆 artisanbrick🧱 astralshard💎 bdaycandle🕯️ berrybox🍓 bigyear🎆 blingbinky🍼 bondedring💍 bowtie🎀 bunnymuffin🧁 candycane🍬 chillflame🔥 cloverpin🍀 cookieheart🍪 crystalball🔮 cupidcharm💘 deskcalendar📅 diamondring💍 durovscap🧢 durovsglasses🕶️ easteregg🥚 electricskull💀 eternalcandle🕯️ eternalrose🌹 evileye🧿 faithamulet📿 finepen🖊️ flyingbroom🧹 freshsocks🧦 gemsignet💠 genielamp🪔 gingercookie🍪 hangingstar⭐ happybrownie🍫 heartlocket💖 heroichelmet⛑️ hexpot🍯 holidaydrink🥤 homemadecake🍰 hypnolollipop🍭 icecream🍦 inputkey🔑 instantramen🍜 intelligencecup🏆 iongem💎 ionicdryer💨 jackinthebox🎁 jellybunny🐰 jesterhat🃏 jinglebells🔔 jollychimp🐵 joyfulbundle🎁 khabibspapakha🧢 kissedfrog🐸 libertyfigure🗽 lightsword⚔️ lolpop🍭 lootbag💰 lovecandle🕯️ lovepotion🧪 lowrider🚗 luckylocket🍀 lunarsnake🐍 lushbouquet💐 madpumpkin🎃 magicpotion🧪 mightyarm💪 minioscar🏅 miragelamp🪔 moneypot💰 moodpack😊 moonpendant🌙 moussecake🍰 nailbracelet📿 nekohelmet🐱 partysparkler🎇 perfumebottle🧴 petsnake🐍 plushpepe🐸 poolfloat🛟 preciouspeach🍑 prettyposy🌸 rarebird🦜 recordplayer📀 resistancedog🐕 restlessjar🫙 sakuraflower🌸 santahat🎅 scaredcat🙀 sharptongue👅 signetring💍 skullflower💀 skystilettos👠 sleighbell🔔 snakebox🐍 snoopcigar💨 snoopdogg🐶 snowglobe❄️ snowmittens🧤 spicedwine🍷 springbasket🧺 spyagaric🍄 starnotepad📓 stellarrocket🚀 surgeboard🏄 swagbag👜 swisswatch⌚ tamagadget🎮 timelessbook📖 tophat🎩 toybear🧸 trappedheart❤️ ufcstrike🥊 valentinebox💝 vicecream🍨 victorymedal🥇 vintagecigar💨 voodoodoll🪆 westsidesign🪧 whipcupcake🧁 winterwreath🎄 witchhat🧙 xmasstocking🧦`.split(" ").forEach(t=>{const id=t.match(/^[a-z]+/)[0];EMO[id]=t.slice(id.length);});
+const iconHtml=g=>g.emoji||`<img src="https://fragment.com/file/gifts/${g.id}/thumb.webp" loading="lazy" alt="" onerror="this.replaceWith('${EMO[g.id]||'🎁'}')">`;
+
+let gifts=[], rate=0, cur=null, range=30;
+const $=s=>document.querySelector(s);
+const fmtRub=n=>Math.round(n).toLocaleString("ru-RU")+" ₽";
+const fmtNum=n=>n.toLocaleString("ru-RU");
+const pct=n=>`<span class="ch ${n>=0?'up':'down'}">${n>=0?'▲':'▼'} ${Math.abs(n).toFixed(1)}%</span>`;
+
+const FALLBACK_RATE = 150; // запасной курс TON→₽, если все источники недоступны
+let rateLive = false;
+async function getJSON(u){ const r=await fetch(u); if(!r.ok) throw 0; return r.json(); }
+async function getRate(){
+  const tries=[
+    async()=>(await getJSON(RATE_URL))["the-open-network"].rub,
+    async()=>{ // TON в USD (Binance) × USD→RUB
+      const [t,f]=await Promise.all([
+        getJSON("https://api.binance.com/api/v3/ticker/price?symbol=TONUSDT"),
+        getJSON("https://open.er-api.com/v6/latest/USD")]);
+      return +t.price*f.rates.RUB; },
+    async()=>{ // TON в USD (CoinGecko) × USD→RUB
+      const [t,f]=await Promise.all([
+        getJSON("https://api.coingecko.com/api/v3/simple/price?ids=the-open-network&vs_currencies=usd"),
+        getJSON("https://open.er-api.com/v6/latest/USD")]);
+      return t["the-open-network"].usd*f.rates.RUB; }
+  ];
+  for(const t of tries){ try{ const v=await t(); if(v>0){ rateLive=true; return v; } }catch(e){} }
+  rateLive=false; return rate||FALLBACK_RATE;
+}
+function showRate(){
+  $("#rate").textContent=`1 TON = ${rate.toLocaleString("ru-RU",{maximumFractionDigits:2})} ₽`+(rateLive?"":" (курс приблизительный — не удалось загрузить актуальный)");
+}
+
+async function load(){
+  rate=await getRate();
+  showRate();
+  try{
+    gifts = API_URL ? await (await fetch(API_URL)).json() : GIFTS;
+  }catch(e){ gifts=GIFTS; }
+  renderList();
+}
+
+function renderList(){
+  const q=$("#q").value.trim().toLowerCase(), m=$("#sort").value;
+  const arr=gifts.filter(g=>g.name.toLowerCase().includes(q));
+  arr.sort(m==="name"?(a,b)=>a.name.localeCompare(b.name):m==="asc"?(a,b)=>(a.floorTon||1e9)-(b.floorTon||1e9):(a,b)=>(b.floorTon||0)-(a.floorTon||0));
+  $("#items").innerHTML=arr.map(g=>`
+    <div class="row" data-id="${g.id}">
+      <div class="ico">${iconHtml(g)}</div>
+      <div class="grow"><div class="name">${g.name}</div>
+        <div class="meta">${g.floorTon?fmtNum(g.floorTon)+" TON":"нет данных"}${g.listed?" · лотов "+g.listed+(g.more?"+":""):""}</div></div>
+      <div class="price"><div class="rub">${g.floorTon?fmtRub(g.floorTon*rate):"—"}</div>${g.change24h!=null?pct(g.change24h):""}</div>
+    </div>`).join("") || '<div class="meta">Ничего не найдено. Попробуйте другое название.</div>';
+}
+
+function open(id){
+  cur=gifts.find(g=>g.id===id); if(!cur) return;
+  $("#list").style.display="none"; $("#detail").classList.add("on");
+  $("#d-ico").innerHTML=iconHtml(cur); $("#d-name").textContent=cur.name;
+  $("#d-meta").innerHTML=cur.change24h!=null?pct(cur.change24h)+" за 24 ч":"";
+  $("#d-rub").textContent=cur.floorTon?fmtRub(cur.floorTon*rate):"Нет данных";
+  $("#d-ton").textContent=cur.floorTon?`${fmtNum(cur.floorTon)} TON · минимальный лот на Fragment`:"";
+  $("#d-stats").innerHTML=[
+    ["Тираж",cur.supply?fmtNum(cur.supply):"—"],
+    ["Лотов на Fragment",cur.listed?cur.listed+(cur.more?"+":""):"—"],
+    ["Капитализация (оценка)",cur.supply&&cur.floorTon?fmtRub(cur.supply*cur.floorTon*rate):"—"],
+    ["Данные на",API_URL?"онлайн":SNAPSHOT],
+  ].map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join("");
+  $("#src").textContent=API_URL?"Источник: ваш API.":`Минимальные цены лотов на Fragment на ${SNAPSHOT} — это не живые котировки. Для актуальных цен подключите API_URL.`;
+  const hasH=!!cur.history;
+  $("#tabs").style.display=document.querySelector(".chart").style.display=hasH?"":"none";
+  if(hasH){ tabsRender(); drawChart(); }
+  renderNft();
+  if(tg){ tg.BackButton.show(); }
+}
+
+function renderNft(){
+  const a=cur.attrs;
+  if(!a){ $("#nft").style.display="none"; return; }
+  $("#nft").style.display="block";
+  const sel=(k,label,list)=>`<label class="f"><span>${label}</span><select data-k="${k}"><option value="">Любой</option>${list.map(o=>`<option value="${o.n}">${o.n} · ${o.r}%</option>`).join("")}</select></label>`;
+  $("#nft").innerHTML=`<h2>Цена конкретного NFT</h2>${sel("model","Модель",a.models)}${sel("pattern","Узор",a.patterns)}${sel("backdrop","Фон",a.backdrops)}<div class="res" id="nft-res"></div>`;
+  updateNft();
+}
+
+async function calcPrice(g,q){
+  if(PRICE_URL){
+    return getJSON(PRICE_URL+"?"+new URLSearchParams({gift:g.id,...q}));
+  }
+  // демо: цена растёт с редкостью выбранных признаков
+  if(!g.floorTon) return {floorTon:null,listed:0,estimated:true,lastSales:[]};
+  let mult=1, share=1;
+  for(const k of ["model","pattern","backdrop"]){
+    if(!q[k]) continue;
+    const list=g.attrs[k+"s"], o=list.find(x=>x.n===q[k]);
+    mult*=1+0.6/Math.sqrt(o.r); share*=o.r/100;
+  }
+  const listed=Math.round(g.listed*share*3);
+  const ton=+(g.floorTon*mult).toFixed(2);
+  return {floorTon:ton,listed:null,demo:true,estimated:true,lastSales:[]};
+}
+
+async function updateNft(){
+  const q={}; document.querySelectorAll("#nft select").forEach(s=>{ if(s.value) q[s.dataset.k]=s.value; });
+  const box=$("#nft-res"); box.textContent="Считаю…";
+  let r;
+  try{ r=await calcPrice(cur,q); }
+  catch(e){ box.textContent="Не удалось получить цену. Проверьте PRICE_URL."; return; }
+  const price=r.floorTon!=null?`<div class="big">${fmtRub(r.floorTon*rate)}</div><div class="meta">${r.floorTon} TON</div>`:`<div class="big">—</div>`;
+  const status=r.demo?"Демо-оценка по редкости, это не реальные лоты. Для точной цены подключите PRICE_URL.":r.listed>0?`В продаже: ${fmtNum(r.listed)} шт. Показана минимальная цена.`
+    :"Сейчас нет в продаже. Цена — оценка по редкости и последним продажам.";
+  const sales=(r.lastSales||[]).map(x=>`<div class="sale"><span>${new Date(x.t).toLocaleDateString("ru-RU")}</span><span>${fmtRub(x.ton*rate)} · ${x.ton} TON</span></div>`).join("");
+  box.innerHTML=price+`<div class="meta" style="margin:6px 0">${status}</div>`+(sales?`<div class="meta">Последние продажи</div>${sales}`:"");
+}
+$("#nft").addEventListener("change",updateNft);
+
+function close(){
+  $("#detail").classList.remove("on"); $("#list").style.display="block";
+  if(tg) tg.BackButton.hide();
+}
+
+function tabsRender(){
+  $("#tabs").innerHTML=[7,30,90].map(d=>`<button data-r="${d}" class="${d===range?'on':''}">${d} дн.</button>`).join("");
+}
+
+function drawChart(){
+  const h=cur.history.slice(-range), ps=h.map(x=>x.p*rate);
+  const mn=Math.min(...ps), mx=Math.max(...ps), sp=(mx-mn)||1;
+  const pts=ps.map((p,i)=>`${(i/(ps.length-1))*300},${120-((p-mn)/sp)*105}`).join(" ");
+  const up=ps[ps.length-1]>=ps[0], col=up?"#2fbf71":"#ef5350";
+  $("#chart").innerHTML=`<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    <polygon points="0,130 ${pts} 300,130" fill="${col}" opacity=".12"/>`;
+}
+
+$("#items").addEventListener("click",e=>{const r=e.target.closest(".row"); if(r) open(r.dataset.id);});
+$("#q").addEventListener("input",renderList);
+$("#sort").addEventListener("change",renderList);
+$("#back").addEventListener("click",close);
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("button"); if(b){range=+b.dataset.r; tabsRender(); drawChart();}});
+if(tg) tg.BackButton.onClick(close);
+
+load();
+setInterval(async()=>{ rate=await getRate(); showRate(); renderList(); if(cur&&$("#detail").classList.contains("on")) open(cur.id); },60000);
+</script>
+</body>
+</html>
